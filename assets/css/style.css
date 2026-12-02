@@ -732,3 +732,10 @@ html[lang="en"] .approach-term span { display: none; }
 /* 체크리스트 '기타' 직접 입력 칸 */
 .cl-other { display: block; width: 100%; margin-top: 10px; padding: 12px 16px; border: 1px solid var(--beige); border-radius: 12px; background: var(--white); font: inherit; font-size: 16px; color: var(--charcoal); }
 .cl-other:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(24,59,50,.12); }
+/* 바깥 사이트로 나가는 메뉴(회원 후기) 표시 */
+.gnb a[target="_blank"]::after { content: "↗"; display: inline-block; margin-left: 3px; font-size: .78em; opacity: .55; }
+/* 사업장 정보 · 개인정보처리방침 */
+.footer-biz { font-size: 14px; opacity: .75; line-height: 1.7; }
+.footer-biz a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.legal-meta { font-size: 15px; color: var(--muted); margin: -4px 0 18px; }
+.legal-history { font-size: 15px; color: var(--muted); }

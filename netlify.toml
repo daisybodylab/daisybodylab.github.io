@@ -1,0 +1,23 @@
+# Netlify 설정 — 데이지 운동센터 홈페이지
+# 정식 사이트(main 브랜치)는 빌드 없이 파일을 그대로 공개합니다.
+[build]
+  publish = "."
+  command = ""
+
+# 테스트 브랜치 배포(예: test--사이트이름.netlify.app)는 검색엔진에 노출되지 않도록
+# 배포할 때만 _headers 파일에 noindex 규칙을 추가합니다. 정식 사이트에는 적용되지 않습니다.
+[context.branch-deploy]
+  command = "sh scripts/branch-noindex.sh"
+
+[context.deploy-preview]
+  command = "sh scripts/branch-noindex.sh"
+
+# 공개할 필요가 없는 안내 문서·스크립트 폴더는 검색 제외
+[[headers]]
+  for = "/docs/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/scripts/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

@@ -97,6 +97,86 @@
     });
   }
 
+  /* ---------- 사업장 기본 정보 · 개인정보처리방침 (site-data.js 의 business / privacy) ---------- */
+  var B = D.business || {}, PV = D.privacy || {};
+  function koDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? m[1] + "년 " + (+m[2]) + "월 " + (+m[3]) + "일" : (iso || "");
+  }
+  var BIZ_VAL = { legalName: B.legalName, brandName: B.brandName, nameEn: B.nameEn, ceo: B.ceo, email: B.email, bizNo: B.bizNo, siteUrl: B.siteUrl, phone: C.phone, address: (D.location || {}).address };
+  $all("[data-biz]").forEach(function (n) { var v = BIZ_VAL[n.getAttribute("data-biz")]; if (v) n.textContent = v; });
+  $all("[data-privacy]").forEach(function (n) {
+    var k = n.getAttribute("data-privacy"), v = PV[k];
+    if (v) n.textContent = (k === "effective" || k === "revised") ? koDate(v) : v;
+  });
+  var ph = document.querySelector("[data-privacy-history]");
+  if (ph && (PV.history || []).length) {
+    ph.textContent = "";
+    PV.history.forEach(function (h) { ph.appendChild(el("li", null, koDate(h.date) + " · " + (h.note || ""))); });
+  }
+  var gaOn = /^G-[A-Z0-9]+$/i.test((C.ga4Id || "").trim());
+  $all("[data-ga]").forEach(function (n) { n.hidden = (n.getAttribute("data-ga") === "on") !== gaOn; });
+  var BIZ_LABEL = {
+    ko: { ceo: "대표", email: "이메일", bizNo: "사업자등록번호" },
+    en: { ceo: "CEO", email: "Email", bizNo: "Business Reg. No." },
+    ja: { ceo: "代表", email: "メール", bizNo: "事業者登録番号" },
+    zh: { ceo: "负责人", email: "邮箱", bizNo: "营业执照号" }
+  };
+  function renderBizLine(lang) {
+    $all("[data-biz-line]").forEach(function (n) {
+      var lb = BIZ_LABEL[lang] || BIZ_LABEL.ko, parts = [];
+      if (B.legalName) parts.push(lang && lang !== "ko" && B.nameEn ? B.nameEn + " (" + B.legalName + ")" : B.legalName);
+      if (B.ceo) parts.push(lb.ceo + " " + (lang && lang !== "ko" && B.ceoEn ? B.ceoEn : B.ceo));
+      if (B.bizNo) parts.push(lb.bizNo + " " + B.bizNo);
+      n.textContent = parts.join(" · ");
+      if (B.email) {
+        n.appendChild(document.createTextNode(parts.length ? " · " + lb.email + " " : lb.email + " "));
+        var a = el("a", null, B.email); a.href = "mailto:" + B.email; n.appendChild(a);
+      }
+    });
+  }
+  renderBizLine("ko");
+  window.DAISY_renderBizLine = renderBizLine;
+
+  /* ---------- 방문 통계 (Google Analytics 4) ----------
+     site-data.js 의 ga4Id 에 측정 ID를 넣으면 작동합니다. 비어 있으면 아무것도 불러오지 않습니다.
+     이벤트 이름은 GA4 보고서와 추후 DAISY CMS 대시보드에서 같은 이름으로 조회합니다. */
+  var GA_ID = (C.ga4Id || "").trim();
+  var GA_HOSTS = C.ga4Hosts || ["daisybodylab.com", "www.daisybodylab.com"];
+  var GA_ACTIVE = /^G-[A-Z0-9]+$/i.test(GA_ID) && GA_HOSTS.indexOf(location.hostname) >= 0;  // 운영 주소에서만 수집
+  if (GA_ACTIVE && !window.gtag) {   // 한 페이지에서 두 번 불러오지 않음 (페이지 조회 중복 방지)
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    var gaCfg = {};
+    if (/[?&]ga_debug=1/.test(location.search)) gaCfg.debug_mode = true;   // GA4 DebugView 확인용
+    window.gtag("config", GA_ID, gaCfg);
+    var gs = document.createElement("script");
+    gs.async = true; gs.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA_ID);
+    document.head.appendChild(gs);
+  }
+  function track(name, params) {
+    try { if (window.gtag) window.gtag("event", name, params || {}); } catch (e) {}
+  }
+  window.DAISY_track = track;
+  var TRACK_EVENTS = {
+    phone: "click_phone", kakao: "click_kakao", reservation: "click_reservation",
+    naverReview: "click_review", blog: "click_blog", instagram: "click_instagram",
+    youtube: "click_youtube", youtubeVideo: "click_youtube", map: "click_map"
+  };
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a, button");
+    if (!a) return;
+    var where = a.closest(".mobile-bar") ? "mobile_bar" : a.closest(".site-header") ? "header" : a.closest(".site-footer") ? "footer" : "page";
+    var key = a.getAttribute("data-link");
+    if (key === "phone" && a.classList.contains("is-revealed")) { track("click_phone_call", { location: where, page: document.documentElement.getAttribute("data-page") || location.pathname }); return; }
+    if (key && TRACK_EVENTS[key]) { track(TRACK_EVENTS[key], { location: where, page: document.documentElement.getAttribute("data-page") || location.pathname }); return; }
+    var card = a.closest(".journal-card");
+    if (card) { track("click_journal_post", { post_title: (card.querySelector("h3, .journal-title") || a).textContent.trim().slice(0, 80) }); return; }
+    var news = a.closest("[data-news-card]");
+    if (news) { track("click_news_post", { post_title: (news.querySelector("h3") || a).textContent.trim().slice(0, 80) }); }
+  }, true);
+
   $all("[data-link]").forEach(function (a) {
     var link = links[a.getAttribute("data-link")];
     if (link && a.getAttribute("data-link") === "phone") {
@@ -375,6 +455,7 @@
       }
       var dn = document.querySelector("[data-director-name]");
       if (dn && (D.director || {}).name) dn.textContent = (t(lang, "dir.name") || "대표") + " " + D.director.name;
+      if (window.DAISY_renderBizLine) window.DAISY_renderBizLine(lang);
       var pageKey = document.documentElement.getAttribute("data-page");
       document.title = t(lang, pageKey ? "meta.title." + pageKey : "meta.title") || KO_TITLE;
       if (metaDesc) metaDesc.setAttribute("content", (pageKey ? null : t(lang, "meta.description")) || KO_DESC);
