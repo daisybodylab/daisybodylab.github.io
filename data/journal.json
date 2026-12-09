@@ -1,7 +1,16 @@
 {
   "source": "https://rss.blog.naver.com/daisy_bodylab.xml",
-  "updated": "2026-11-26T01:12:30.191Z",
+  "updated": "2026-12-09T13:35:33.983Z",
   "posts": [
+    {
+      "id": "224510081546",
+      "category": "데이지 소식",
+      "title": "광주 수완지구 PT｜승모근이 자주 뭉치는 이유, 단순히 풀어주면 될까요?",
+      "summary": "안녕하세요. 데이지 체형&재활 운동센터입니다. 평소 승모근이 자주 뭉치거나 목과 어깨의 뻐근함으로 불편함을 느끼고 계신가요? 스트레칭을 하거나…",
+      "date": "2026.12.09",
+      "url": "https://blog.naver.com/daisy_bodylab/224510081546",
+      "thumbnail": "images/journal/224510081546.png"
+    },
     {
       "id": "224482192183",
       "category": "데이지 운동정보",
@@ -19,15 +28,6 @@
       "date": "2026.11.13",
       "url": "https://blog.naver.com/daisy_bodylab/224476187120",
       "thumbnail": "images/journal/224476187120.jpg"
-    },
-    {
-      "id": "224463973796",
-      "category": "데이지 재활운동",
-      "title": "광주 어깨 통증으로 쉬었던 배드민턴, 약 2개월 후 다시 코트로![2편]",
-      "summary": "안녕하세요. 광주 수완지구에 위치한 데이지 체형&재활 운동센터입니다. 지난 1편에서는 배드민턴을 즐기시다가 어깨 통증으로 센터를 방문하신…",
-      "date": "2026.11.03",
-      "url": "https://blog.naver.com/daisy_bodylab/224463973796",
-      "thumbnail": "images/journal/224463973796.jpg"
     }
   ]
 }
